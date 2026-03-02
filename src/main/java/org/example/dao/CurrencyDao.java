@@ -1,52 +1,51 @@
 package org.example.dao;
 
-import org.example.datasource.MariaDbDataSource;
 import org.example.model.Currency;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Timestamp;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+import jakarta.persistence.TypedQuery;
+
 import java.util.List;
 
 public class CurrencyDao {
+    private static final EntityManagerFactory emf = Persistence.createEntityManagerFactory("currencyPU");
 
-
-    public double getRateToUsd(String abbr) throws SQLException {
-        String sql = "SELECT rate_to_usd FROM currency WHERE abbreviation = ?";
-        try (Connection conn = MariaDbDataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, abbr);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getDouble("rate_to_usd");
-                } else {
-                    throw new SQLException("Currency not found: " + abbr);
-                }
-            }
+    public double getRateToUsd(String abbr) throws Exception {
+        EntityManager em = emf.createEntityManager();
+        try {
+            TypedQuery<Double> q = em.createQuery("SELECT c.rateToUsd FROM Currency c WHERE c.abbreviation = :abbr", Double.class);
+            q.setParameter("abbr", abbr);
+            Double rate = q.getSingleResult();
+            if (rate == null) throw new Exception("Currency not found: " + abbr);
+            return rate;
+        } finally {
+            em.close();
         }
     }
 
-
-    public List<Currency> getAllCurrencies() throws SQLException {
-        String sql = "SELECT id, abbreviation, name, rate_to_usd, last_updated FROM currency";
-        List<Currency> list = new ArrayList<>();
-        try (Connection conn = MariaDbDataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                int id = rs.getInt("id");
-                String abbreviation = rs.getString("abbreviation");
-                String name = rs.getString("name");
-                double rate = rs.getDouble("rate_to_usd");
-                Timestamp ts = rs.getTimestamp("last_updated");
-                LocalDateTime lastUpdated = ts != null ? ts.toLocalDateTime() : null;
-                list.add(new Currency(id, abbreviation, name, rate, lastUpdated));
-            }
+    public List<Currency> getAllCurrencies() throws Exception {
+        EntityManager em = emf.createEntityManager();
+        try {
+            TypedQuery<Currency> q = em.createQuery("SELECT c FROM Currency c ORDER BY c.abbreviation", Currency.class);
+            return q.getResultList();
+        } finally {
+            em.close();
         }
-        return list;
+    }
+
+    public void insertCurrency(Currency currency) throws Exception {
+        EntityManager em = emf.createEntityManager();
+        try {
+            em.getTransaction().begin();
+            em.persist(currency);
+            em.getTransaction().commit();
+        } catch (Exception ex) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            throw ex;
+        } finally {
+            em.close();
+        }
     }
 }

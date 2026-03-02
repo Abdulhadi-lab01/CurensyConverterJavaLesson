@@ -1,12 +1,25 @@
 package org.example.model;
 
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "currency")
 public class Currency {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(name = "abbreviation", nullable = false, unique = true)
     private String abbreviation;
+
+    @Column(name = "name")
     private String name;
+
+    @Column(name = "rate_to_usd")
     private double rateToUsd;
+
+    @Column(name = "last_updated")
     private LocalDateTime lastUpdated;
 
     public Currency() {}

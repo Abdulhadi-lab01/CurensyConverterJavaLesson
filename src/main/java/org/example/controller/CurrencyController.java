@@ -3,7 +3,7 @@ package org.example.controller;
 import org.example.dao.CurrencyDao;
 import org.example.model.Currency;
 
-import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public class CurrencyController {
@@ -17,7 +17,16 @@ public class CurrencyController {
         return amountInUsd / toRate;
     }
 
-    public List<Currency> getAllCurrencies() throws SQLException {
+    public List<Currency> getAllCurrencies() throws Exception {
         return dao.getAllCurrencies();
+    }
+
+    public void insertCurrency(String abbr, String name, double rateToUsd) throws Exception {
+        Currency c = new Currency();
+        c.setAbbreviation(abbr);
+        c.setName(name);
+        c.setRateToUsd(rateToUsd);
+        c.setLastUpdated(LocalDateTime.now());
+        dao.insertCurrency(c);
     }
 }
