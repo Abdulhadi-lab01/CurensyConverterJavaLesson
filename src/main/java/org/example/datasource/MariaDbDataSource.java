@@ -4,7 +4,6 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-
 public class MariaDbDataSource {
     private static final String HOST = "localhost";
     private static final int PORT = 3306;

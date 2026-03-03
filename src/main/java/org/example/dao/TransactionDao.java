@@ -12,7 +12,6 @@ public class TransactionDao {
         EntityManager em = emf.createEntityManager();
         try {
             em.getTransaction().begin();
-            // Ensure managed references for currencies (merge)
             if (!em.contains(tx.getSource())) {
                 tx.setSource(em.merge(tx.getSource()));
             }

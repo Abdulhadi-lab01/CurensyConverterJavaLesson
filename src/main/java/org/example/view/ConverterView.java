@@ -30,7 +30,6 @@ public class ConverterView extends Application {
         inputField.setPromptText("Enter amount here...");
         Label resultLabel = new Label();
 
-        // Containers for currency buttons
         Label fromLabel = new Label("From:");
         FlowPane fromButtons = new FlowPane();
         fromButtons.setHgap(5);
@@ -57,15 +56,12 @@ public class ConverterView extends Application {
         stage.setScene(scene);
         stage.show();
 
-        // We'll track selected currencies using their abbreviation
         final String[] selectedFrom = new String[1];
         final String[] selectedTo = new String[1];
 
-        // Keep buttons so we can style selected ones
         Map<String, Button> fromBtnMap = new HashMap<>();
         Map<String, Button> toBtnMap = new HashMap<>();
 
-        // Helper to load currencies into the button panes
         Runnable reloadButtons = () -> {
             fromButtons.getChildren().clear();
             toButtons.getChildren().clear();
@@ -95,7 +91,6 @@ public class ConverterView extends Application {
                     toBtnMap.put(abbr, tb);
                 }
 
-                // Set sensible defaults if EUR and USD exist
                 if (fromBtnMap.containsKey("EUR")) {
                     fromBtnMap.get("EUR").getStyleClass().add("selected-currency");
                     selectedFrom[0] = "EUR";
@@ -137,7 +132,6 @@ public class ConverterView extends Application {
         });
 
         addCurrencyButton.setOnAction(e -> {
-            // Open a modal window to add a currency
             Stage newStage = new Stage();
             newStage.initOwner(stage);
             newStage.initModality(Modality.APPLICATION_MODAL);
@@ -174,7 +168,6 @@ public class ConverterView extends Application {
             cancelBtn.setOnAction(ev -> newStage.close());
 
             newStage.showAndWait();
-            // After the modal closes, refresh the buttons (so new currency appears)
             reloadButtons.run();
         });
     }
