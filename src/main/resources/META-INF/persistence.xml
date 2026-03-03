@@ -6,9 +6,10 @@
     <persistence-unit name="currencyPU" transaction-type="RESOURCE_LOCAL">
         <provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>
         <class>org.example.model.Currency</class>
+        <class>org.example.model.Transaction</class>
         <properties>
-            <!-- Use existing schema; do not attempt to generate/alter it -->
-            <property name="jakarta.persistence.schema-generation.database.action" value="none"/>
+            <!-- Let JPA construct the schema for this assignment -->
+            <property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/>
 
             <!-- JDBC connection settings -->
             <property name="jakarta.persistence.jdbc.driver" value="org.mariadb.jdbc.Driver"/>

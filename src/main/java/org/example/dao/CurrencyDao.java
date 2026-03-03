@@ -25,6 +25,19 @@ public class CurrencyDao {
         }
     }
 
+    public Currency getByAbbreviation(String abbr) throws Exception {
+        EntityManager em = emf.createEntityManager();
+        try {
+            TypedQuery<Currency> q = em.createQuery("SELECT c FROM Currency c WHERE c.abbreviation = :abbr", Currency.class);
+            q.setParameter("abbr", abbr);
+            Currency c = q.getSingleResult();
+            if (c == null) throw new Exception("Currency not found: " + abbr);
+            return c;
+        } finally {
+            em.close();
+        }
+    }
+
     public List<Currency> getAllCurrencies() throws Exception {
         EntityManager em = emf.createEntityManager();
         try {
