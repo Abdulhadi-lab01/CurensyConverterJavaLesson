@@ -39,3 +39,11 @@
 .button:pressed {
     -fx-background-color: #005bb5;
 }
+
+/* Highlight selected currency buttons */
+.selected-currency {
+    -fx-border-color: #ffd700; /* gold */
+    -fx-border-width: 2;
+    -fx-background-color: #ffd54f;
+    -fx-text-fill: black;
+}
